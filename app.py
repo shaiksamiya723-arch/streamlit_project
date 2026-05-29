@@ -15,6 +15,7 @@ if uploaded_file is not None:
     text = ""
 
     for page in pdf.pages:
+
         page_text = page.extract_text()
 
         if page_text:
@@ -28,37 +29,36 @@ if uploaded_file is not None:
 
     if question:
 
-        question = question.lower()
+        question_lower = question.lower()
 
-        # Summary feature
-        if "summary" in question:
-            summary = text[:500]
-            st.subheader("Answer from PDF")
+        st.subheader("Answer from PDF")
+
+        # Summary Questions
+        if "summary" in question_lower:
+
+            summary = text[:1000]
             st.write(summary)
 
-        # What is feature
-        elif "what is" in question:
+        # General Search
+        else:
 
-            words = question.split()
+            lines = text.split(".")
 
-            if len(words) > 2:
-                keyword = words[-1]
+            found = False
 
-                lines = text.split(".")
+            for line in lines:
 
-                answer_found = False
+                for word in question_lower.split():
 
-                for line in lines:
+                    if word in line.lower():
 
-                    if keyword.lower() in line.lower():
-                        st.subheader("Answer from PDF")
-                        st.write(line)
-                        answer_found = True
+                        st.write(line.strip())
+
+                        found = True
                         break
 
-                if not answer_found:
-                    st.write("Answer not found in PDF")
+                if found:
+                    break
 
-        else:
-            st.subheader("Answer from PDF")
-            st.write("Question received. More RAG features coming soon.")
+            if not found:
+                st.write("Relevant answer not found in PDF")
